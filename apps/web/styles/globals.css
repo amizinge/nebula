@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: theme('fontFamily.body');
+  background: radial-gradient(circle at top, rgba(92,108,255,0.2), transparent 35%), #05060e;
+  color: #f8fbff;
+}
+
+.glass-panel {
+  background: rgba(6, 12, 34, 0.75);
+  border: 1px solid rgba(92, 108, 255, 0.25);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px);
+}

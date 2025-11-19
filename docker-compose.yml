@@ -1,0 +1,40 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nebula
+      POSTGRES_PASSWORD: nebula
+      POSTGRES_DB: nebula
+    ports:
+      - '5432:5432'
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://nebula:nebula@postgres:5432/nebula?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      WEB_ORIGIN: http://localhost:3000
+      STREAM_PROVIDER_URL: https://live.local
+      STORAGE_BUCKET_URL: https://r2.local
+      STORAGE_ACCESS_KEY: key
+      STORAGE_SECRET_KEY: secret
+      STORAGE_REGION: auto
+      CHAIN_ID: ${CHAIN_ID}
+      RPC_URL: ${RPC_URL}
+      GIFTING_CONTRACT_ADDRESS: ${GIFTING_CONTRACT_ADDRESS}
+      NEB_TOKEN_ADDRESS: ${NEB_TOKEN_ADDRESS}
+      WALLET_CONNECT_PROJECT_ID: ${WALLET_CONNECT_PROJECT_ID}
+    ports:
+      - '4000:4000'
+    depends_on:
+      - postgres
+      - redis

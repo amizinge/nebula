@@ -1,0 +1,14 @@
+process.env.JWT_SECRET = 'test-secret'.repeat(3);
+process.env.DATABASE_URL = 'postgresql://user:pass@localhost:5432/db';
+process.env.REDIS_URL = 'redis://localhost:6379';
+process.env.STREAM_PROVIDER_URL = 'https://stream.local';
+process.env.STORAGE_BUCKET_URL = 'https://storage.local';
+process.env.STORAGE_ACCESS_KEY = 'key';
+process.env.STORAGE_SECRET_KEY = 'secret';
+process.env.STORAGE_REGION = 'us-east-1';
+process.env.CHAIN_ID = '1';
+process.env.RPC_URL = 'https://rpc.local';
+process.env.GIFTING_CONTRACT_ADDRESS = '0x0000000000000000000000000000000000000001';
+process.env.NEB_TOKEN_ADDRESS = '0x0000000000000000000000000000000000000002';
+process.env.WALLET_CONNECT_PROJECT_ID = 'demo';
+process.env.PORT = '4100';

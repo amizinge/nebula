@@ -1,0 +1,246 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PostType {
+  POST
+  REPOST
+  QUOTE
+  REPLY
+  THREAD_PART
+}
+
+enum NotificationType {
+  FOLLOW
+  LIKE
+  REPOST
+  REPLY
+  MENTION
+  TIP
+  GIFT
+  NEW_FOLLOWER_STREAM
+  SYSTEM
+}
+
+enum StreamStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+}
+
+enum TokenTransactionType {
+  TIP
+  GIFT
+  SUBSCRIPTION
+  OTHER
+}
+
+enum TokenTransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+model User {
+  id             String   @id @default(cuid())
+  walletAddress  String   @unique
+  handle         String   @unique
+  displayName    String
+  bio            String?  @db.Text
+  avatarUrl      String?
+  bannerUrl      String?
+  website        String?
+  isCreator      Boolean  @default(false)
+  isVerified     Boolean  @default(false)
+  followerCount  Int      @default(0)
+  followingCount Int      @default(0)
+  role           String   @default("USER")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  posts          Post[]
+  reels          Reel[]
+  streams        Stream[]
+  dms            DMThreadParticipant[]
+  sentMessages   DMMessage[] @relation("SentMessages")
+  notifications  Notification[] @relation("NotificationUser")
+  gifts          StreamGift[] @relation("GiftSender")
+  tips           Tip[] @relation("Tipper")
+}
+
+model WalletNonce {
+  id            String   @id @default(cuid())
+  walletAddress String   @unique
+  nonce         String
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+}
+
+model Post {
+  id            String   @id @default(cuid())
+  onchainId     Int      @unique @default(autoincrement())
+  author        User     @relation(fields: [authorId], references: [id])
+  authorId      String
+  content       String   @db.Text
+  mediaUrls     String[]
+  type          PostType
+  parentPost    Post?    @relation("PostChildren", fields: [parentPostId], references: [id])
+  parentPostId  String?
+  children      Post[]   @relation("PostChildren")
+  likeCount     Int      @default(0)
+  repostCount   Int      @default(0)
+  replyCount    Int      @default(0)
+  tipCount      Int      @default(0)
+  onchainTipTotal Decimal @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  tips          Tip[]
+}
+
+model Reel {
+  id             String   @id @default(cuid())
+  creator        User     @relation(fields: [creatorId], references: [id])
+  creatorId      String
+  videoUrl       String
+  thumbnailUrl   String
+  caption        String
+  likeCount      Int      @default(0)
+  commentCount   Int      @default(0)
+  shareCount     Int      @default(0)
+  tipCount       Int      @default(0)
+  durationSeconds Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  comments       ReelComment[]
+  tips           Tip[]
+}
+
+model ReelComment {
+  id        String   @id @default(cuid())
+  reel      Reel     @relation(fields: [reelId], references: [id])
+  reelId    String
+  author    User     @relation(fields: [authorId], references: [id])
+  authorId  String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+}
+
+model Follow {
+  follower   User   @relation("Follower", fields: [followerId], references: [id])
+  followerId String
+  following  User   @relation("Following", fields: [followingId], references: [id])
+  followingId String
+  createdAt  DateTime @default(now())
+
+  @@id([followerId, followingId])
+}
+
+model DMThread {
+  id        String   @id @default(cuid())
+  isGroup   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  messages  DMMessage[]
+  participants DMThreadParticipant[]
+}
+
+model DMThreadParticipant {
+  thread   DMThread @relation(fields: [threadId], references: [id])
+  threadId String
+  user     User     @relation(fields: [userId], references: [id])
+  userId   String
+  lastReadMessageId String?
+
+  @@id([threadId, userId])
+}
+
+model DMMessage {
+  id        String   @id @default(cuid())
+  thread    DMThread @relation(fields: [threadId], references: [id])
+  threadId  String
+  sender    User     @relation("SentMessages", fields: [senderId], references: [id])
+  senderId  String
+  content   String   @db.Text
+  mediaUrl  String?
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  user      User     @relation("NotificationUser", fields: [userId], references: [id])
+  userId    String
+  type      NotificationType
+  actorId   String?
+  entityId  String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Stream {
+  id                    String   @id @default(cuid())
+  onchainId             Int      @unique @default(autoincrement())
+  creator               User     @relation(fields: [creatorId], references: [id])
+  creatorId             String
+  title                 String
+  status                StreamStatus @default(SCHEDULED)
+  startTime             DateTime?
+  endTime               DateTime?
+  concurrentViewersPeak Int      @default(0)
+  totalViewers          Int      @default(0)
+  streamKey             String
+  playbackUrl           String?
+  ingestUrl             String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  gifts                 StreamGift[]
+}
+
+model StreamGift {
+  id          String   @id @default(cuid())
+  stream      Stream   @relation(fields: [streamId], references: [id])
+  streamId    String
+  sender      User     @relation("GiftSender", fields: [senderId], references: [id])
+  senderId    String
+  giftType    GiftType @relation(fields: [giftTypeId], references: [id])
+  giftTypeId  Int
+  amountTokens Decimal
+  txHash      String   @unique
+  createdAt   DateTime @default(now())
+}
+
+model GiftType {
+  id         Int      @id @default(autoincrement())
+  name       String
+  iconUrl    String
+  priceTokens Decimal
+  animation  String?
+  createdAt  DateTime @default(now())
+}
+
+model Tip {
+  id          String   @id @default(cuid())
+  tipper      User     @relation("Tipper", fields: [tipperId], references: [id])
+  tipperId    String
+  post        Post?    @relation(fields: [postId], references: [id])
+  postId      String?
+  reel        Reel?    @relation(fields: [reelId], references: [id])
+  reelId      String?
+  amountTokens Decimal
+  txHash      String   @unique
+  createdAt   DateTime @default(now())
+}
+
+model TokenTransactionSync {
+  id           String   @id @default(cuid())
+  txHash       String   @unique
+  type         TokenTransactionType
+  user         User     @relation(fields: [userId], references: [id])
+  userId       String
+  amountTokens Decimal
+  status       TokenTransactionStatus
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
