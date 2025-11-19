@@ -9,4 +9,3 @@ dist
 artifacts
 cache
 .prisma
-pnpm-lock.yaml
