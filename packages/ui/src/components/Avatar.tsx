@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, ReactElement } from 'react';
 import { clsx } from 'clsx';
 
 export type AvatarProps = HTMLAttributes<HTMLDivElement> & {
@@ -8,7 +8,7 @@ export type AvatarProps = HTMLAttributes<HTMLDivElement> & {
   size?: number;
 };
 
-export function Avatar({ name, src, size = 48, className, ...props }: AvatarProps) {
+export function Avatar({ name, src, size = 48, className, ...props }: AvatarProps): ReactElement {
   return (
     <div
       className={clsx('relative flex items-center justify-center rounded-full bg-gradient-to-br from-nebula-500 to-purple-700 text-sm font-semibold uppercase', className)}
